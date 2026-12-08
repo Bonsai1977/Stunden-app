@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stunden</title>
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Arbeitsstunden, Lohn und Trinkgeld für den Nebenjob erfassen.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Stunden">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="prevMonth" aria-label="Vorheriger Monat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="month-label" id="monthLabel" aria-label="Zum aktuellen Monat springen"></button>
+      <button class="icon-btn" id="nextMonth" aria-label="Nächster Monat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button class="icon-btn settings-btn" id="openSettings" aria-label="Einstellungen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <section class="summary" aria-label="Monatsübersicht">
+        <div class="total">
+          <span class="total-label">Verdienst im Monat</span>
+          <span class="total-value" id="sumGesamt">0,00 €</span>
+        </div>
+        <dl class="stats">
+          <div><dt>Arbeitszeit</dt><dd id="sumStunden">0:00 h</dd></div>
+          <div><dt>Lohn</dt><dd id="sumLohn">0,00 €</dd></div>
+          <div><dt>Trinkgeld</dt><dd id="sumTrinkgeld">0,00 €</dd></div>
+        </dl>
+        <div class="limit" id="limitBox">
+          <div class="limit-head">
+            <span>Minijob-Grenze</span>
+            <span id="limitText"></span>
+          </div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="limitBar"><span id="limitFill"></span></div>
+          <p class="limit-note" id="limitNote"></p>
+        </div>
+      </section>
+
+      <section class="shifts" aria-label="Schichten">
+        <h2>Schichten <span class="count" id="shiftCount"></span></h2>
+        <ul id="shiftList"></ul>
+        <div class="empty" id="emptyState" hidden>
+          <p>Noch keine Schichten in diesem Monat.</p>
+          <p class="muted">Tippe unten auf <strong>+</strong>, um eine Schicht einzutragen.</p>
+        </div>
+      </section>
+
+      <p class="year-line" id="yearLine"></p>
+    </main>
+
+    <button class="fab" id="addShift" aria-label="Schicht eintragen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- Schicht-Formular -->
+  <dialog id="shiftDialog" class="sheet">
+    <form id="shiftForm" method="dialog" novalidate>
+      <header class="sheet-head">
+        <h2 id="shiftDialogTitle">Schicht eintragen</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <label class="field">
+        <span>Datum</span>
+        <input type="date" name="datum" required>
+      </label>
+      <div class="row">
+        <label class="field">
+          <span>Beginn</span>
+          <input type="time" name="beginn" required>
+        </label>
+        <label class="field">
+          <span>Ende</span>
+          <input type="time" name="ende" required>
+        </label>
+      </div>
+      <div class="row">
+        <label class="field">
+          <span>Pause (Min.)</span>
+          <input type="number" name="pause" min="0" step="5" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span>Trinkgeld (€)</span>
+          <input type="text" name="trinkgeld" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">
+        <span>Stundenlohn (€)</span>
+        <input type="text" name="lohn" inputmode="decimal" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Notiz <span class="muted">(optional)</span></span>
+        <input type="text" name="notiz" maxlength="120" placeholder="z. B. Hochzeit, Frühschicht" autocomplete="off">
+      </label>
+
+      <div class="preview" id="shiftPreview" aria-live="polite"></div>
+      <p class="form-error" id="shiftError" role="alert"></p>
+
+      <div class="actions">
+        <button type="button" class="btn danger" id="deleteShift" hidden>Löschen</button>
+        <button type="submit" class="btn primary" id="saveShift">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Einstellungen -->
+  <dialog id="settingsDialog" class="sheet">
+    <form id="settingsForm" method="dialog" novalidate>
+      <header class="sheet-head">
+        <h2>Einstellungen</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Schließen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+
+      <h3>Lohn</h3>
+      <div class="row">
+        <label class="field">
+          <span>Stundenlohn (€)</span>
+          <input type="text" name="lohn" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Standard-Pause (Min.)</span>
+          <input type="number" name="pause" min="0" step="5" inputmode="numeric">
+        </label>
+      </div>
+      <label class="field">
+        <span>Minijob-Grenze pro Monat (€)</span>
+        <input type="text" name="grenze" inputmode="decimal" autocomplete="off">
+      </label>
+      <p class="hint">Ein neuer Stundenlohn gilt nur für neue Schichten. Bereits eingetragene Schichten behalten ihren Lohn. Leer lassen oder 0 eintragen, um die Minijob-Anzeige auszublenden.</p>
+
+      <h3>Für den Stundenzettel</h3>
+      <div class="row">
+        <label class="field">
+          <span>Dein Name</span>
+          <input type="text" name="name" autocomplete="name">
+        </label>
+        <label class="field">
+          <span>Arbeitgeber</span>
+          <input type="text" name="arbeitgeber" autocomplete="organization">
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn primary">Speichern</button>
+      </div>
+
+      <h3>Export <span class="muted" id="exportMonth"></span></h3>
+      <div class="btn-grid">
+        <button type="button" class="btn" id="exportCsv">CSV (Excel)</button>
+        <button type="button" class="btn" id="exportPdf">PDF / Drucken</button>
+      </div>
+
+      <h3>Datensicherung</h3>
+      <p class="hint">Deine Daten liegen nur auf diesem Gerät. Speichere ab und zu ein Backup, z. B. in deiner Cloud oder per Mail an dich selbst.</p>
+      <div class="btn-grid">
+        <button type="button" class="btn" id="backupSave">Backup speichern</button>
+        <button type="button" class="btn" id="backupLoad">Backup laden</button>
+      </div>
+      <input type="file" id="backupFile" accept="application/json,.json" hidden>
+      <p class="hint" id="backupInfo"></p>
+    </form>
+  </dialog>
+
+  <!-- Druckansicht (nur für PDF/Drucken sichtbar) -->
+  <section id="printView" class="print-only" aria-hidden="true"></section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Lokale Claude-Einstellungen
+.claude/settings.local.json
+
+# Backups und Exporte nicht versehentlich hochladen
+*.json
+!manifest.webmanifest
+!.claude/launch.json
+*.csv
+
+# System
+Thumbs.db
+.DS_Store
